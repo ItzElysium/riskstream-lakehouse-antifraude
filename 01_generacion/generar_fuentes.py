@@ -435,7 +435,9 @@ def gen_transacciones(df_cuentas, df_clientes, n_tx, out_dir):
 
         p = os.path.join(out_dir, "transacciones", f"anio={mes.year}", f"mes={mes.month:02d}")
         os.makedirs(p, exist_ok=True)
-        df.to_parquet(os.path.join(p, "part-0000.parquet"), index=False)
+        # microsegundos: Spark 3.x no lee timestamps en nanosegundos (pandas >= 2 + pyarrow los escribe así)
+        df.to_parquet(os.path.join(p, "part-0000.parquet"), index=False,
+                      coerce_timestamps="us", allow_truncated_timestamps=True)
         total += len(df)
         resumen.append((str(mes.date()), len(df)))
         print(f"   . {mes.date()}  ->  {len(df):>9,} tx")

@@ -109,3 +109,14 @@ Capturas sugeridas para `10_fabric/evidencias/`: el Lakehouse con los esquemas, 
 | `notebooks/04_gobierno_kpis.ipynb` | Catálogo de activos, linaje, KPIs y publicación en `pbi` |
 | `powerbi/medidas_direct_lake.dax` | Medidas DAX del modelo semántico |
 | `tools/convertir_a_fabric.py` | Conversor reproducible Databricks → Fabric |
+| `tools/fabric_local.py` | Ejecuta los notebooks de Fabric en local (PySpark + Delta) simulando `notebookutils` |
+
+## Validación local
+
+Antes de usar la capacidad de Fabric, los 4 notebooks se ejecutaron de punta a punta en local con PySpark 3.5 + Delta Lake 3.2 ([`tools/fabric_local.py`](tools/fabric_local.py)), sobre un dataset reducido (30 mil transacciones). Resultado: 6 tablas en `silver`, 13 en `gold`, 4 en `gov` y 5 en `pbi`; quality gate en PASS; feature store con lift de 5.7× en esa muestra.
+
+```bash
+pip install pyspark==3.5.3 delta-spark==3.2.0 pandas pyarrow
+python 01_generacion/generar_fuentes.py --tx 30000 --clientes 3000 --eventos 8000 --out /tmp/onelake/lh_riskstream/Files/bronze
+python -c "import sys; sys.path.insert(0,'10_fabric/tools'); import fabric_local as fl; [fl.ejecutar(f'10_fabric/notebooks/{n}.ipynb') for n in ['01_bronze_to_silver','02_silver_to_gold','03_feature_store','04_gobierno_kpis']]"
+```

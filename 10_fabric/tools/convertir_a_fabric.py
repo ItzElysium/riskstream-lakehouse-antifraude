@@ -153,7 +153,7 @@ def transform_code(src, name, first):
     s = re.sub(r"REGLAS = json\.loads\(dbutils\.fs\.head\([^\n]*\n[^\n]*if False else None\n", "", s)
     s = s.replace("# Las reglas se leen del contenedor 'scripts'; si no está cargado, se usa el\n# conjunto embebido para que el notebook sea autosuficiente.",
                   "# Reglas embebidas para que el notebook sea autosuficiente (fuente: 06_gobierno/reglas_calidad.json).")
-    s = s.replace("dbutils.notebook.exit", "notebookutils.notebook.exit")
+    s = s.replace("dbutils.notebook.exit", "notebookutils.notebook.exit").replace("RiskStream en Azure", "RiskStream en Microsoft Fabric")
     s = s.replace("# Salida del notebook en celda propia: en una ejecucion de job, dbutils.notebook.exit",
                   "# Salida del notebook en celda propia: en una ejecución de pipeline, notebookutils.notebook.exit")
     return s
