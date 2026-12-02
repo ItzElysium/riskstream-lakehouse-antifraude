@@ -1,0 +1,64 @@
+// =====================================================================
+// RiskStream · Medidas DAX para el modelo semántico Direct Lake
+// Tablas: gold.fact_transaccion, gold.fact_alerta_aml, gold.dim_tiempo,
+//         gold.dim_canal, gold.dim_hora, gold.dim_geografia, gold.dim_cliente
+// Crear en: Lakehouse → "New semantic model" → Abrir modelo → "New measure"
+// =====================================================================
+
+// ---------- Volumen
+Transacciones = COUNTROWS ( fact_transaccion )
+
+Monto transado (S/) = SUM ( fact_transaccion[monto_pen] )
+
+// ---------- Fraude
+Fraudes confirmados =
+CALCULATE ( COUNTROWS ( fact_transaccion ), fact_transaccion[flag_fraude_confirmado] = TRUE () )
+
+Pérdida por fraude (S/) = SUM ( fact_transaccion[monto_perdida_pen] )
+
+Tasa de fraude % = DIVIDE ( [Fraudes confirmados], [Transacciones] ) * 100
+
+Pérdida en bps = DIVIDE ( [Pérdida por fraude (S/)], [Monto transado (S/)] ) * 10000
+
+Días promedio de detección =
+AVERAGEX (
+    FILTER ( fact_transaccion, fact_transaccion[flag_fraude_confirmado] = TRUE () ),
+    fact_transaccion[dias_deteccion]
+)
+
+// ---------- Motor de scoring (bandas ALTO / CRITICO = transacciones con fricción)
+Tx con fricción =
+CALCULATE ( COUNTROWS ( fact_transaccion ), fact_transaccion[banda_riesgo] IN { "ALTO", "CRITICO" } )
+
+% Tx con fricción = DIVIDE ( [Tx con fricción], [Transacciones] ) * 100
+
+Fraude capturado =
+CALCULATE (
+    [Fraudes confirmados],
+    fact_transaccion[banda_riesgo] IN { "ALTO", "CRITICO" }
+)
+
+% Fraude capturado = DIVIDE ( [Fraude capturado], [Fraudes confirmados] ) * 100
+
+Lift del score = DIVIDE ( [% Fraude capturado], [% Tx con fricción] )
+
+// ---------- AML
+Alertas AML = COUNTROWS ( fact_alerta_aml )
+
+Costo investigación AML (S/) = SUM ( fact_alerta_aml[costo_investigacion_pen] )
+
+% Falsos positivos AML =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fact_alerta_aml ), fact_alerta_aml[flag_falso_positivo] = TRUE () ),
+    [Alertas AML]
+) * 100
+
+Costo en falsos positivos (S/) =
+CALCULATE ( [Costo investigación AML (S/)], fact_alerta_aml[flag_falso_positivo] = TRUE () )
+
+// ---------- Ahorro estimado (mismo supuesto conservador del notebook 04)
+Ahorro anualizado estimado (S/) =
+VAR PerdidaInterceptable =
+    CALCULATE ( [Pérdida por fraude (S/)], fact_transaccion[banda_riesgo] IN { "ALTO", "CRITICO" } )
+RETURN
+    ( PerdidaInterceptable * 0.60 + [Costo en falsos positivos (S/)] * 0.35 ) * ( 12.0 / 18.0 )

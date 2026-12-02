@@ -8,6 +8,7 @@
 ![PySpark](https://img.shields.io/badge/PySpark-3.5-E25A1C?logo=apachespark&logoColor=white)
 ![Airflow](https://img.shields.io/badge/Airflow-DAG-017CEE?logo=apacheairflow&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Tablero-F2C811?logo=powerbi&logoColor=black)
+![Microsoft Fabric](https://img.shields.io/badge/Microsoft%20Fabric-OneLake%20·%20Direct%20Lake-117865?logo=microsoftfabric&logoColor=white)
 ![DuckDB](https://img.shields.io/badge/DuckDB-DWH%20local-FFF000?logo=duckdb&logoColor=black)
 
 Trabajo de Fin de Programa del **II Programa de Especialización en Ingeniería de Datos — Universidad Nacional de Ingeniería (UNI), 2026**.
@@ -62,6 +63,10 @@ Una fintech peruana con **60 mil clientes** y **2 millones de transacciones** en
 | Consumo | **Power BI** | Power Query (`fnLeer.m`) leyendo la capa Gold desde ADLS Gen2 |
 
 ![Workflow de Databricks completado](docs/evidencias/07_e07_pipeline_ok.png)
+
+### También en Microsoft Fabric
+
+La misma solución está migrada a **Microsoft Fabric**: OneLake, Lakehouse con esquemas, pipeline de Data Factory y Power BI en **Direct Lake**. La carpeta [`10_fabric/`](10_fabric) incluye los notebooks convertidos, la guía paso a paso y una tabla comparativa **Databricks vs. Fabric** con lo que cambió y por qué.
 
 ---
 
@@ -122,6 +127,7 @@ riskstream-lakehouse-antifraude/
 │   ├── scripts/         despliegue, carga, creación del job y eliminación total
 │   ├── databricks/      4 notebooks + definición del Workflow + política de clúster
 │   └── DEPLOY_AZURE.md  guía de despliegue y decisiones de costo
+├── 10_fabric/           versión Microsoft Fabric: notebooks, pipeline, Direct Lake y guía
 ├── powerbi/             fnLeer.m (Power Query) + tablero exportado
 └── docs/
     ├── TFP_RiskStream_UNI_2026.pdf     monografía completa
