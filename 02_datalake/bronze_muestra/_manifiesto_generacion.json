@@ -1,0 +1,40 @@
+{
+  "generado": "2026-09-04T19:36:35.916982",
+  "seed": 20260920,
+  "periodo": [
+    "2025-01-01",
+    "2026-06-30"
+  ],
+  "volumetria": {
+    "clientes": 60720,
+    "cuentas": 81000,
+    "transacciones": 2007968,
+    "eventos_dispositivo": 400000,
+    "alertas_aml": 25000,
+    "disputas": 12437
+  },
+  "defectos_inyectados": {
+    "clientes": {
+      "duplicados_exactos_pct": 1.2,
+      "email_invalido_pct": 3.5,
+      "ingreso_nulo_pct": 2.0,
+      "documento_longitud_invalida_pct": 0.6,
+      "fecha_nacimiento_fuera_rango_pct": 0.4,
+      "ubigeo_no_catalogado_pct": 3.0,
+      "dominio_inconsistente_pct": 2.0
+    },
+    "cuentas": {
+      "moneda_no_iso_pct": 5.0,
+      "saldo_negativo_pct": 0.8,
+      "fk_cliente_huerfana_pct": 0.3
+    },
+    "transacciones": {
+      "duplicados_pct": 0.4,
+      "monto_nulo_pct": 0.2,
+      "monto_negativo_pct": 0.15
+    },
+    "eventos_dispositivo": {
+      "schema_drift_pct": 3.0
+    }
+  }
+}

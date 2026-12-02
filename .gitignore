@@ -1,0 +1,20 @@
+# Datos generados (se regeneran con 01_generacion/generar_fuentes.py)
+02_datalake/bronze/
+02_datalake/silver/
+02_datalake/gold/
+02_datalake/*.duckdb
+*.parquet
+*.jsonl
+!02_datalake/bronze_muestra/*.jsonl
+
+# Salidas locales de despliegue y secretos
+09_azure/scripts/salidas_despliegue.json
+09_azure/scripts/job_id.txt
+.env
+*.pem
+
+# Python / sistema
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

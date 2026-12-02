@@ -1,0 +1,5 @@
+{
+  "name": "riskstream-estudiante",
+  "definition": "{\"spark_version\":{\"type\":\"regex\",\"pattern\":\"1[4-7]\\\\.[0-9]+\\\\.x-scala2\\\\.12\",\"hidden\":false},\"node_type_id\":{\"type\":\"allowlist\",\"values\":[\"Standard_D4s_v3\",\"Standard_D4ds_v5\"],\"defaultValue\":\"Standard_D4s_v3\"},\"driver_node_type_id\":{\"type\":\"allowlist\",\"values\":[\"Standard_D4s_v3\",\"Standard_D4ds_v5\"],\"defaultValue\":\"Standard_D4s_v3\"},\"num_workers\":{\"type\":\"fixed\",\"value\":0,\"hidden\":false},\"autotermination_minutes\":{\"type\":\"range\",\"minValue\":10,\"maxValue\":30,\"defaultValue\":15},\"spark_conf.spark.databricks.cluster.profile\":{\"type\":\"fixed\",\"value\":\"singleNode\",\"hidden\":true},\"spark_conf.spark.master\":{\"type\":\"fixed\",\"value\":\"local[*]\",\"hidden\":true},\"azure_attributes.availability\":{\"type\":\"fixed\",\"value\":\"SPOT_WITH_FALLBACK_AZURE\"},\"azure_attributes.spot_bid_max_price\":{\"type\":\"fixed\",\"value\":-1}}",
+  "description": "Nodo unico, maquina economica, autoterminacion obligatoria y VM spot. Impide crear por error un cluster multinodo que consuma el credito completo en una tarde."
+}

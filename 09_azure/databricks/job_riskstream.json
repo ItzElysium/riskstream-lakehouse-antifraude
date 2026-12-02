@@ -1,0 +1,115 @@
+{
+  "name": "riskstream_lakehouse_batch",
+  "description": "Pipeline batch del lakehouse antifraude. Un unico job cluster efimero para las 4 tareas: se crea al inicio, se comparte entre tareas y se destruye al final. Arrancar un cluster por tarea multiplicaria por 4 el tiempo de arranque facturado.",
+  "tags": {
+    "proyecto": "riskstream",
+    "origen": "tfp-peid-uni",
+    "finops": "credito-estudiante"
+  },
+  "job_clusters": [
+    {
+      "job_cluster_key": "cluster_riskstream",
+      "new_cluster": {
+        "spark_version": "15.4.x-scala2.12",
+        "node_type_id": "Standard_D4s_v3",
+        "num_workers": 0,
+        "spark_conf": {
+          "spark.databricks.cluster.profile": "singleNode",
+          "spark.master": "local[*]",
+          "spark.databricks.delta.optimizeWrite.enabled": "true",
+          "spark.databricks.delta.autoCompact.enabled": "true",
+          "spark.sql.shuffle.partitions": "16"
+        },
+        "azure_attributes": {
+          "availability": "SPOT_WITH_FALLBACK_AZURE",
+          "spot_bid_max_price": -1,
+          "first_on_demand": 1
+        },
+        "custom_tags": {
+          "ResourceClass": "SingleNode",
+          "proyecto": "riskstream"
+        },
+        "data_security_mode": "SINGLE_USER",
+        "single_user_name": "REEMPLAZADO_POR_03_crear_job.sh"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_to_silver",
+      "description": "Ingesta, calidad y tokenizacion de PII. Aborta el workflow si falla una regla bloqueante.",
+      "job_cluster_key": "cluster_riskstream",
+      "notebook_task": {
+        "notebook_path": "/Shared/riskstream/01_bronze_to_silver",
+        "base_parameters": {
+          "periodo": ""
+        }
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 1,
+      "min_retry_interval_millis": 60000
+    },
+    {
+      "task_key": "silver_to_gold",
+      "description": "Modelo dimensional Kimball con SCD tipo 2 y union temporal.",
+      "depends_on": [
+        {
+          "task_key": "bronze_to_silver"
+        }
+      ],
+      "job_cluster_key": "cluster_riskstream",
+      "notebook_task": {
+        "notebook_path": "/Shared/riskstream/02_silver_to_gold"
+      },
+      "timeout_seconds": 5400,
+      "max_retries": 1
+    },
+    {
+      "task_key": "feature_store",
+      "description": "24 features de comportamiento con ventanas deslizantes, carga incremental.",
+      "depends_on": [
+        {
+          "task_key": "silver_to_gold"
+        }
+      ],
+      "job_cluster_key": "cluster_riskstream",
+      "notebook_task": {
+        "notebook_path": "/Shared/riskstream/03_feature_store",
+        "base_parameters": {
+          "modo": "incremental",
+          "lookback_dias": "31"
+        }
+      },
+      "timeout_seconds": 7200,
+      "max_retries": 1
+    },
+    {
+      "task_key": "gobierno_y_kpis",
+      "description": "Catalogo, linaje, KPIs y publicacion para Power BI.",
+      "depends_on": [
+        {
+          "task_key": "feature_store"
+        }
+      ],
+      "job_cluster_key": "cluster_riskstream",
+      "notebook_task": {
+        "notebook_path": "/Shared/riskstream/04_gobierno_kpis"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 1
+    }
+  ],
+  "schedule": {
+    "quartz_cron_expression": "0 0 6 * * ?",
+    "timezone_id": "America/Lima",
+    "pause_status": "PAUSED"
+  },
+  "email_notifications": {
+    "on_failure": [
+      "REEMPLAZADO_POR_03_crear_job.sh"
+    ],
+    "no_alert_for_skipped_runs": false
+  },
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 14400
+}
